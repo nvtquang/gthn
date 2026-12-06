@@ -1,0 +1,5 @@
+# TODO tên miền: thay bằng SITE_URL thật (xem README)
+User-agent: *
+Allow: /
+
+Sitemap: https://giaotrinhhanngu.mcbooks.vn/sitemap.xml

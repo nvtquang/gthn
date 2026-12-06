@@ -215,8 +215,43 @@ function initBrushReveal() {
   $$('.h2').forEach(h => io.observe(h));
 }
 
-function initMapFacade() {}
-function initStickyCta() {}
+/* Bản đồ dạng facade: chỉ tải Google Maps khi người dùng bấm */
+function initMapFacade() {
+  const btn = $('#map-btn'), box = $('#map');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    const f = document.createElement('iframe');
+    Object.assign(f, { src: CONFIG.mapEmbed, title: 'Bản đồ MCBooks', referrerPolicy: 'no-referrer-when-downgrade', loading: 'lazy' });
+    f.setAttribute('allowfullscreen', '');
+    const link = $('.map-ext', box), p = document.createElement('p');
+    p.append(link);
+    box.replaceChildren(f, p);
+    f.focus();
+  });
+  const yr = $('#yr');
+  if (yr) yr.textContent = new Date().getFullYear();
+}
+
+/* Thanh CTA dính đáy: hiện khi hero đã qua và chưa tới phiếu đặt hàng/footer */
+function initStickyCta() {
+  const bar = $('#scta');
+  if (!bar) return;
+  const mq = matchMedia('(max-width: 899px)');
+  const targets = { hero: $('.hero'), form: $('#order-w'), foot: $('#lien-he') };
+  const seen = { hero: true, form: false, foot: false };
+  const update = () => {
+    const on = mq.matches && !seen.hero && !seen.form && !seen.foot;
+    bar.classList.toggle('is-on', on);
+    bar.inert = !on;
+  };
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => { for (const k in targets) if (targets[k] === e.target) seen[k] = e.isIntersecting; });
+    update();
+  });
+  Object.values(targets).forEach(t => t && io.observe(t));
+  mq.addEventListener('change', update);
+  update();
+}
 /* Form đặt hàng: tỉnh/phường, kiểm tra, tạm tính, gửi đi */
 function initOrderForm() {
   const form = $('#order');
@@ -370,7 +405,41 @@ function initOrderForm() {
     $('h3', box).focus();
   }
 }
-function initAnalytics() {}
+/* Analytics: chỉ khi có ID; tải sau tương tác đầu tiên hoặc sau 4 giây rảnh */
+function initAnalytics() {
+  const { ga4Id, fbPixelId } = CONFIG;
+  if (!ga4Id && !fbPixelId) return;
+  const queue = [];
+  const send = (name, params = {}) => {
+    if (window.gtag) window.gtag('event', name, params);
+    if (window.fbq) name === 'generate_lead' ? window.fbq('track', 'Lead', params) : window.fbq('trackCustom', name, params);
+  };
+  window.__track = (n, p) => queue.push([n, p]);
+  const addScript = src => { const sc = document.createElement('script'); sc.async = true; sc.src = src; document.head.append(sc); };
+  const EVENTS = ['pointerdown', 'keydown', 'scroll'];
+  let loaded = false;
+  const load = () => {
+    if (loaded) return;
+    loaded = true;
+    EVENTS.forEach(t => removeEventListener(t, load));
+    if (ga4Id) {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date()); window.gtag('config', ga4Id);
+      addScript('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ga4Id));
+    }
+    if (fbPixelId && !window.fbq) {
+      const f = window.fbq = function () { f.callMethod ? f.callMethod.apply(f, arguments) : f.queue.push(arguments); };
+      window._fbq = f; f.push = f; f.loaded = true; f.version = '2.0'; f.queue = [];
+      addScript('https://connect.facebook.net/en_US/fbevents.js');
+      f('init', fbPixelId); f('track', 'PageView');
+    }
+    window.__track = send;
+    queue.splice(0).forEach(([n, p]) => send(n, p));
+  };
+  EVENTS.forEach(t => addEventListener(t, load, { once: true, passive: true }));
+  setTimeout(() => (window.requestIdleCallback || (cb => setTimeout(cb, 1)))(load), 4000);
+}
 
 for (const fn of [initHeader, initScrollSpy, initSmoothAnchors, initDialog, initPreview, initGallery, initExercise, initBrushReveal, initMapFacade, initStickyCta, initOrderForm, initAnalytics]) {
   try { fn(); } catch (err) { console.warn(fn.name, err); }

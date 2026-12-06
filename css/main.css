@@ -428,9 +428,51 @@ rt{color:var(--muc-3);font:400 13px/1.1 var(--f-zh)}
 @media (min-width:640px){.f-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.order-w{padding:20px}}
 @media (max-width:359px){.cb{gap:10px;padding-inline:10px}.cb input{left:10px}}
-/* 14 ─ Footer */
-/* 15 ─ CTA dính đáy */
-.scta{display:none}
+/* 14 ─ Footer: núi mực nối liền giấy trầm */
+.ft{--mt:clamp(140px,18vw,260px);position:relative;margin-top:var(--sec);background:url(../assets/svg/mountains.svg) 50% 0/100% var(--mt) no-repeat;color:var(--muc-2)}
+/* Phủ nhân màu lên vân giấy liền mạch của trang: --giay × #F5F2EF ≈ --giay-tram */
+.ft::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(245,242,239,0),#F5F2EF var(--mt));mix-blend-mode:multiply;pointer-events:none}
+.ft-mt{height:var(--mt)}
+.ft-body{position:relative;padding:clamp(16px,3vw,40px) 0 32px}
+.ft-grid{display:grid;gap:48px}
+.ft-a .tag{margin-bottom:28px}
+.ft-logo{width:auto;height:30px;margin-bottom:14px}
+.ft-h{margin-bottom:8px;color:var(--muc);font:700 22px/1.3 var(--f-serif)}
+.ft-k{margin:24px 0 6px;color:var(--muc-3);font:600 13px/1.4 var(--f-sans);letter-spacing:.08em}
+.ft-a p{font-size:15px;line-height:1.7}
+.ft a{display:inline-block;padding-block:4px}
+.map-f{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;aspect-ratio:16/10;padding:32px;background:var(--paper) var(--giay-sang);background-blend-mode:multiply;border:1px solid var(--ke-dam);border-radius:2px;box-shadow:var(--shadow-sheet)}
+.map-f::before{content:"";position:absolute;inset:3px;border:1px solid var(--ke-dam);pointer-events:none}
+.map-seal{position:absolute;top:26px;right:26px;width:60px;height:60px;transform:rotate(4deg)}
+.map-name{color:var(--muc);font:700 28px/1.2 var(--f-serif)}
+.map-addr{max-width:32ch;margin:8px 0 22px;font-size:15px;line-height:1.6}
+.map-act{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
+.ft .map-ext{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600}
+.ft-map iframe{display:block;width:100%;aspect-ratio:16/10;background:var(--giay-sang);border:1px solid var(--ke-dam);border-radius:2px}
+.ft-map>p{margin-top:8px}
+.ft-poem{display:none}
+.ft-copy{margin-top:56px;padding-top:18px;border-top:1px solid var(--ke);color:var(--muc-3);font-size:13px;max-width:none}
+@media (min-width:900px){
+  .ft-grid{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap)}
+  .ft-a{grid-column:1/6}
+  .ft-map{grid-column:7/13;align-self:end}
+}
+@media (min-width:1400px){
+  .ft-poem{display:block;position:absolute;top:8px;right:max(12px,calc((100vw - 1200px) / 2 - 112px));inline-size:5.6em;color:var(--muc);font:400 40px/1.25 var(--f-brush);letter-spacing:.08em;writing-mode:vertical-rl;opacity:.18;pointer-events:none;user-select:none}
+}
+@media (max-width:640px){.map-f{aspect-ratio:auto;padding:28px 20px 24px}.map-seal{width:48px;height:48px;top:20px;right:20px}}
+@media (max-width:899px){.ft-body{padding-bottom:calc(32px + 64px + env(safe-area-inset-bottom))}}
+
+/* 15 ─ CTA dính đáy (< 900px) */
+.scta{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:calc(64px + env(safe-area-inset-bottom));padding:8px max(16px,4vw) calc(8px + env(safe-area-inset-bottom));background:var(--paper) var(--giay);background-blend-mode:multiply;box-shadow:0 -1px 0 var(--ke);transform:translateY(100%);visibility:hidden;transition:transform .2s,visibility 0s .2s}
+.scta.is-on{transform:none;visibility:visible;transition:transform .2s}
+.scta-p{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;line-height:1.2}
+.scta-l{flex-basis:100%;color:var(--muc-3);font-size:13px}
+.scta-p b{color:var(--muc);font:700 22px/1.2 var(--f-serif)}
+.scta-p s{color:var(--muc-3);font-size:13px}
+.scta .btn{flex:none;padding-inline:18px}
+@media (min-width:900px){.scta{display:none}}
+@media (max-width:359px){.scta .btn{padding-inline:12px;letter-spacing:.03em}}
 /* 16 ─ Dialog */
 html.is-locked{overflow:hidden}
 .dlg{width:min(1000px,92vw);height:86vh;max-width:none;max-height:none;padding:0;border:1px solid var(--ke-dam);border-radius:2px;background:var(--paper) var(--giay);background-blend-mode:multiply;color:var(--muc-2);box-shadow:0 30px 60px -30px rgba(26,25,23,.6)}
