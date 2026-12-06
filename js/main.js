@@ -159,7 +159,43 @@ function initDialog() {
   }));
 }
 
-function initGallery() {}
+/* Đọc thử: iframe Drive chỉ được tạo khi mở và bị gỡ khi đóng */
+function initPreview() {
+  $$('.book[data-quyen]').forEach(btn => btn.addEventListener('click', () => {
+    const n = +btn.dataset.quyen, id = CONFIG.driveIds[n];
+    const zh = $('.book-tq small', btn).textContent;
+    const wrap = document.createElement('div');
+    wrap.className = 'drv';
+    wrap.innerHTML = '<p class="drv-load"><span>Đang mở sách…</span><i></i></p>';
+    const f = document.createElement('iframe');
+    f.src = `https://drive.google.com/file/d/${id}/preview`;
+    f.allow = 'autoplay'; f.loading = 'lazy'; f.title = `Đọc thử Quyển ${n}`;
+    f.addEventListener('load', () => wrap.classList.add('is-loaded'));
+    wrap.append(f);
+    dialog.open({ kind: 'drive', title: `Đọc thử · Quyển ${n} (${zh})`, node: wrap, ext: `https://drive.google.com/file/d/${id}/view` });
+    track('open_preview', { quyen: n });
+  }));
+}
+
+/* Gallery: Trước/Sau cuộn theo bề rộng một ảnh, phím ←/→, bấm ảnh mở lightbox */
+function initGallery() {
+  const trackEl = $('#gal-track');
+  if (!trackEl) return;
+  const step = () => {
+    const li = $('li', trackEl);
+    return li ? li.getBoundingClientRect().width + parseFloat(getComputedStyle($('ul', trackEl)).columnGap || 20) : 300;
+  };
+  const go = d => trackEl.scrollBy({ left: d * step(), behavior: reduced ? 'auto' : 'smooth' });
+  $('#gal-prev').addEventListener('click', () => go(-1));
+  $('#gal-next').addEventListener('click', () => go(1));
+  trackEl.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+  });
+  const items = $$('.gal-it', trackEl);
+  const images = items.map((b, i) => ({ src: `assets/img/gallery/anh-that-${i + 1}.webp`, alt: $('img', b).alt, w: 1200, h: 1200 }));
+  items.forEach((b, i) => b.addEventListener('click', () => dialog.open({ kind: 'img', title: 'Ảnh chụp sách thật', images, index: i })));
+}
 
 /* Bài tập: nút «Xem đáp án» */
 function initExercise() {
@@ -183,7 +219,7 @@ function initStickyCta() {}
 function initOrderForm() {}
 function initAnalytics() {}
 
-for (const fn of [initHeader, initScrollSpy, initSmoothAnchors, initDialog, initGallery, initExercise, initBrushReveal, initMapFacade, initStickyCta, initOrderForm, initAnalytics]) {
+for (const fn of [initHeader, initScrollSpy, initSmoothAnchors, initDialog, initPreview, initGallery, initExercise, initBrushReveal, initMapFacade, initStickyCta, initOrderForm, initAnalytics]) {
   try { fn(); } catch (err) { console.warn(fn.name, err); }
 }
 })();

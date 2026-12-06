@@ -308,8 +308,48 @@ rt{color:var(--muc-3);font:400 13px/1.1 var(--f-zh)}
   .sh-zt span{display:block;margin:0}
   .zh{font-size:19px}
 }
-/* 10 ─ Đọc thử */
-/* 11 ─ Gallery */
+/* 10 ─ Đọc thử: 6 cuốn sách đóng chỉ (线装书) */
+.dt .sec-hd{align-items:flex-start}
+.dt-seal{flex:none;width:40px;height:75px;margin:6px 0 0 4px;transform:rotate(3deg)}
+.books{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 20px}
+.book{display:flex;flex-direction:column;width:100%;text-align:left;border-radius:2px}
+.book:focus-visible{outline-offset:8px}
+.book-cv{--bia:var(--bia-tap1);--chi:var(--muc);position:relative;display:block;aspect-ratio:3/4.2;background:var(--paper) var(--bia);background-blend-mode:multiply;border-radius:1px 2px 2px 1px;box-shadow:inset 0 0 0 1px rgba(26,25,23,.1),0 1px 0 rgba(26,25,23,.08),0 14px 22px -16px rgba(26,25,23,.55);transition:transform .2s,box-shadow .2s}
+.t2 .book-cv{--bia:var(--bia-tap2)}
+.t3 .book-cv{--bia:var(--bia-tap3);--chi:var(--bia-tap2)}
+/* Gáy đóng chỉ ở mép phải: 4 lỗ thẳng hàng, chỉ vắt qua mép và nối dọc giữa các lỗ */
+.book-cv::before{content:"";position:absolute;top:0;right:0;bottom:0;width:13%;border-left:1px solid rgba(26,25,23,.2);background:radial-gradient(circle,var(--chi) 0 2px,transparent 2.6px) 0 0/100% 25% repeat-y,linear-gradient(transparent calc(50% - .75px),var(--chi) 0 calc(50% + .75px),transparent 0) 100% 0/50% 25% repeat-y,linear-gradient(var(--chi),var(--chi)) 50% 50%/1.5px 75% no-repeat}
+.t3 .book-cv::before{border-left-color:rgba(248,242,230,.16)}
+/* Nhãn tựa (题签) dọc */
+.book-tq{position:absolute;top:8%;left:11%;display:flex;gap:4px;padding:10px 6px;background:var(--paper) var(--giay-sang);background-blend-mode:multiply;border:1px solid var(--ke-dam);box-shadow:0 1px 1px rgba(0,0,0,.12);writing-mode:vertical-rl}
+.book-tq b{color:var(--muc);font:400 clamp(18px,2vw,22px)/1.05 var(--f-brush);letter-spacing:.06em}
+.book-tq small{color:var(--muc-3);font:400 13px/1.1 var(--f-zh)}
+.book-n{margin-top:16px;color:var(--muc);font:700 15px/1.3 var(--f-sans);letter-spacing:.06em}
+.book-s{color:var(--muc-3);font-size:14px;line-height:1.5}
+.book:hover .book-cv,.book:focus-visible .book-cv{transform:translateY(-4px);box-shadow:inset 0 0 0 1px rgba(26,25,23,.1),0 1px 0 rgba(26,25,23,.08),0 22px 28px -16px rgba(26,25,23,.7)}
+.book:hover .book-n{color:var(--son)}
+@media (min-width:640px){.books{grid-template-columns:repeat(3,minmax(0,1fr));gap:40px var(--gap)}}
+@media (min-width:1024px){.books{grid-template-columns:repeat(6,minmax(0,1fr))}}
+/* Màn chờ Drive */
+.drv{position:relative;width:100%;height:100%;background:var(--giay-sang)}
+.drv iframe{position:absolute;inset:0}
+.drv-load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--muc-3);font-size:15px}
+.drv-load i{display:block;width:150px;height:11px;background:var(--son);-webkit-mask:url(../assets/svg/brush-stroke.svg) 0 0/100% 100% no-repeat;mask:url(../assets/svg/brush-stroke.svg) 0 0/100% 100% no-repeat;animation:brush-run 1.3s var(--ease) infinite}
+.drv.is-loaded .drv-load{display:none}
+@keyframes brush-run{0%{clip-path:inset(0 100% 0 0)}55%{clip-path:inset(0)}100%{clip-path:inset(0 0 0 100%)}}
+
+/* 11 ─ Gallery: ảnh chụp sách thật, bồi trên giấy */
+.gal{margin-top:clamp(64px,8vw,104px)}
+.gal-hd{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.gal-cap{color:var(--muc-3);font-size:14px}
+.gal-nav{display:flex;gap:10px}
+.gal-track{margin:0 -6px;padding:6px 6px 24px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:6px;scrollbar-width:thin;scrollbar-color:var(--ke-dam) transparent}
+.gal-track:focus-visible{outline-offset:-2px}
+.gal-track ul{display:flex;gap:20px;width:max-content}
+.gal-track li{flex:none;width:clamp(272px,26vw,340px);scroll-snap-align:start}
+.gal-it{display:block;width:100%;padding:8px;background:var(--paper) var(--giay-sang);background-blend-mode:multiply;border:1px solid var(--ke);border-radius:2px;box-shadow:var(--shadow-sheet);cursor:zoom-in;transition:transform .2s}
+.gal-it:hover{transform:translateY(-2px)}
+.gal-it img{width:100%;aspect-ratio:1;object-fit:cover}
 /* 12 ─ Ưu đãi */
 /* 13 ─ Phiếu đặt hàng */
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
@@ -351,4 +391,5 @@ html.is-locked{overflow:hidden}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:0s!important;animation-iteration-count:1!important;transition-duration:0s!important;scroll-behavior:auto!important}
   .js .h2::after{clip-path:none}
+  .drv-load i{animation:none}
 }
