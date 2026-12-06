@@ -8,6 +8,7 @@ const CONFIG = {
   fbPixelId: '',
   hotlines: ['0986066630', '0395565628'],
   driveIds: { 1:'15334tx8W9IhyWnGTlQ-uxtGUyFe6UwA9', 2:'1eNUd4-0pKODZ7g8CecbLIVZ63oFp9Pn2', 3:'1mI4NcfE88VZKQ0UsH0FC8e0F4mYp5L2g', 4:'1kVpwqHr-IzPBEZjK7uMyikFqXR0S0lqK', 5:'1ikAVNXmWBpjA4Psyl7645E8mDRM7R7KK', 6:'1OtKgsJ7PksCGDNmYPaGiwMlC9EkRXWSe' },
+  minFillMs: 3000,  // gửi sớm hơn khoảng này kể từ lúc mở trang thì coi là bot, lặng lẽ bỏ qua
   mapEmbed: 'https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d465.4474225388759!2d105.75354777732501!3d21.049509616113916!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x313455916f602ef3%3A0xd63d9fb94c04f913!2sMCBooks!5e0!3m2!1sen!2sus!4v1711687051040!5m2!1sen!2sus',
 };
 // Cho phép kiểm thử ghi đè cấu hình (window.__CONFIG__ đặt trước khi script chạy)
@@ -216,7 +217,159 @@ function initBrushReveal() {
 
 function initMapFacade() {}
 function initStickyCta() {}
-function initOrderForm() {}
+/* Form đặt hàng: tỉnh/phường, kiểm tra, tạm tính, gửi đi */
+function initOrderForm() {
+  const form = $('#order');
+  if (!form) return;
+  const wrap = $('#order-w'), state = $('#f-state'), submit = $('#f-submit'), status = $('#f-status');
+  const sumV = $('#sum-v'), sumS = $('#sum-s'), boxes = $$('input[name="san_pham_combo"]', form);
+  let ward = $('#f-ward');
+  const t0 = performance.now(), referrer = document.referrer;
+  const money = n => new Intl.NumberFormat('vi-VN').format(n) + 'đ';
+
+  // UTM: đọc từ URL lúc mở trang, giữ trong sessionStorage
+  const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+  let utm = {};
+  try { utm = JSON.parse(sessionStorage.getItem('gthn_utm') || '{}'); } catch (_) {}
+  const qs = new URLSearchParams(location.search);
+  if (UTM.some(k => qs.get(k))) {
+    utm = {}; UTM.forEach(k => { if (qs.get(k)) utm[k] = qs.get(k); });
+    try { sessionStorage.setItem('gthn_utm', JSON.stringify(utm)); } catch (_) {}
+  }
+
+  // Tỉnh/thành → phường/xã (wards.json chỉ tải khi chạm ô tỉnh)
+  let wardsReq = null;
+  const toTextWard = () => {
+    if (ward.tagName === 'INPUT') return;
+    const i = document.createElement('input');
+    Object.assign(i, { type: 'text', id: 'f-ward', name: 'ward', autocomplete: 'address-level2', placeholder: 'Phường/xã', required: true });
+    ward.replaceWith(i); ward = i;
+  };
+  const loadWards = () => wardsReq || (wardsReq = fetch('assets/wards.json')
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d => new Map(d))
+    .catch(() => { toTextWard(); return null; }));
+  state.addEventListener('focus', loadWards, { once: true });
+  state.addEventListener('pointerdown', loadWards, { once: true, passive: true });
+  state.addEventListener('change', async () => {
+    const map = await loadWards();
+    if (map && ward.tagName === 'SELECT') {
+      const list = map.get(state.value) || [];
+      ward.replaceChildren(new Option('Chọn phường/xã', ''), ...list.map(w => new Option(w, w)));
+      ward.disabled = !state.value;
+      ward.value = '';
+    }
+    if (state.value) setErr('state', '');
+  });
+
+  // Kiểm tra dữ liệu
+  const normPhone = v => {
+    let p = v.replace(/[\s.\-()]/g, '');
+    if (p.startsWith('+84')) p = '0' + p.slice(3);
+    else if (p.startsWith('84') && p.length === 11) p = '0' + p.slice(2);
+    return p;
+  };
+  const picked = () => boxes.filter(b => b.checked);
+  const rules = {
+    name: () => $('#f-name').value.trim().length >= 2 ? '' : 'Vui lòng nhập họ và tên',
+    phone: () => /^0(3|5|7|8|9)\d{8}$/.test(normPhone($('#f-phone').value)) ? '' : 'Số điện thoại chưa đúng (10 số, bắt đầu bằng 03/05/07/08/09)',
+    address: () => $('#f-address').value.trim().length >= 5 ? '' : 'Vui lòng nhập địa chỉ cụ thể',
+    state: () => state.value ? '' : 'Vui lòng chọn tỉnh/thành',
+    ward: () => ward.value.trim() ? '' : 'Vui lòng chọn phường/xã',
+    combo: () => picked().length ? '' : 'Vui lòng chọn ít nhất 1 combo',
+  };
+  const fieldsOf = k => k === 'combo' ? boxes : k === 'ward' ? [ward] : [$('#f-' + k)];
+  function setErr(k, msg) {
+    const err = $('#e-' + k);
+    err.textContent = msg; err.hidden = !msg;
+    fieldsOf(k).forEach(f => {
+      if (msg) { f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', 'e-' + k); }
+      else { f.removeAttribute('aria-invalid'); f.removeAttribute('aria-describedby'); }
+    });
+    return !msg;
+  }
+  const check = k => setErr(k, rules[k]());
+  form.addEventListener('focusout', e => {
+    const k = (e.target.id || '').replace('f-', '');
+    if (!rules[k] || k === 'combo') return;
+    if (e.target.value.trim() || e.target.getAttribute('aria-invalid')) check(k);
+  });
+
+  // Tạm tính
+  const totals = () => picked().reduce((a, b) => [a[0] + +b.dataset.p, a[1] + +b.dataset.o], [0, 0]);
+  const updateSum = () => {
+    const [t, o] = totals();
+    sumV.textContent = t ? money(t) : '—';
+    sumS.textContent = t ? 'Tiết kiệm ' + money(o - t) : '';
+  };
+  boxes.forEach(b => b.addEventListener('change', () => {
+    b.closest('.cb').classList.toggle('is-on', b.checked);
+    updateSum();
+    if (picked().length) setErr('combo', '');
+  }));
+
+  // Gửi đi: URLSearchParams (simple request, không preflight), timeout 15s, thử lại 1 lần khi lỗi mạng
+  const vnTime = () => new Date(Date.now() + 7 * 36e5).toISOString().replace('T', ' ').slice(0, 19);
+  async function send(body) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 15000);
+      try {
+        // Lần 2 dùng no-cors: phản hồi opaque (đọc không được) vẫn coi là thành công
+        const r = await fetch(CONFIG.formEndpoint, { method: 'POST', body, signal: ctrl.signal, mode: attempt ? 'no-cors' : 'cors' });
+        if (r.type === 'opaque') return true;
+        let j = null;
+        try { j = JSON.parse(await r.text()); } catch (_) {}
+        return r.ok && (!j || j.ok !== false);
+      } catch (_) {
+        if (attempt) return false;
+      } finally { clearTimeout(timer); }
+    }
+    return false;
+  }
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if ($('#f-website').value || performance.now() - t0 < CONFIG.minFillMs) return; // bot: lặng lẽ bỏ qua
+    const bad = Object.keys(rules).filter(k => !check(k));
+    if (bad.length) { fieldsOf(bad[0])[0].focus(); return; }
+
+    const [t] = totals(), combos = picked().map(b => b.value), phone = normPhone($('#f-phone').value);
+    const data = {
+      name: $('#f-name').value.trim(), phone, address: $('#f-address').value.trim(), ward: ward.value.trim(), state: state.value,
+      san_pham_combo: combos.join(' | '), total_estimate: money(t), message: $('#f-message').value.trim(),
+      utm_source: '', utm_medium: '', utm_campaign: '', utm_content: '', utm_term: '', ...utm,
+      referrer, page_url: location.href, submitted_at: vnTime(), user_agent: navigator.userAgent,
+    };
+    status.textContent = '';
+    submit.disabled = true; submit.textContent = 'Đang gửi…';
+    const demo = !CONFIG.formEndpoint;
+    const ok = demo ? (console.info('[Bản chạy thử] Payload đơn hàng:', data), true) : await send(new URLSearchParams(data));
+    submit.disabled = false; submit.textContent = 'ĐẶT NGAY';
+    if (!ok) { status.textContent = `Chưa gửi được đơn. Vui lòng thử lại hoặc gọi ${CONFIG.hotlines.join(' / ')}.`; submit.focus(); return; }
+    track('generate_lead', { value: t, currency: 'VND' });
+    showThanks(phone, combos, t, demo);
+  });
+
+  function showThanks(phone, combos, total, demo) {
+    const box = document.createElement('div');
+    box.className = 'thanks';
+    box.innerHTML = '<h3 class="h3" tabindex="-1">Đã nhận đơn của bạn!</h3><p class="thanks-p"></p><ul class="thanks-l"></ul><p class="thanks-sum"></p>'
+      + (demo ? '<p class="thanks-demo">(Bản chạy thử – đơn chưa được gửi đi. Cấu hình CONFIG.formEndpoint để nhận đơn.)</p>' : '')
+      + '<button class="btn btn-ink" type="button">Đặt thêm đơn khác</button>';
+    $('.thanks-p', box).textContent = `MCBooks sẽ gọi điện xác nhận đơn hàng qua số ${phone}.`;
+    $('.thanks-l', box).append(...combos.map(c => Object.assign(document.createElement('li'), { textContent: c })));
+    $('.thanks-sum', box).textContent = 'Tạm tính: ' + money(total);
+    $('button', box).addEventListener('click', () => {
+      form.reset(); boxes.forEach(b => b.closest('.cb').classList.remove('is-on'));
+      if (ward.tagName === 'SELECT') { ward.replaceChildren(new Option('Chọn phường/xã', '')); ward.disabled = true; }
+      updateSum(); box.remove(); form.hidden = false;
+      form.setAttribute('tabindex', '-1'); form.focus();
+    });
+    form.hidden = true;
+    wrap.append(box);
+    $('h3', box).focus();
+  }
+}
 function initAnalytics() {}
 
 for (const fn of [initHeader, initScrollSpy, initSmoothAnchors, initDialog, initPreview, initGallery, initExercise, initBrushReveal, initMapFacade, initStickyCta, initOrderForm, initAnalytics]) {
