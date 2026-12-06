@@ -1,0 +1,7 @@
+{
+  "extends": ["html-validate:recommended"],
+  "rules": {
+    "no-implicit-close": "off",
+    "form-dup-name": ["error", { "shared": ["radio", "button", "reset", "submit", "checkbox"] }]
+  }
+}

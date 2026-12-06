@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "serve -l 4173 .",
     "test": "playwright test",
+    "test:perf": "node -e \"process.env.PERF='1';require('child_process').execSync('npx playwright test tests/slow-network.spec.js --project=pixel-7 --reporter=list',{stdio:'inherit',env:process.env})\"",
     "lh": "lighthouse http://localhost:4173 --form-factor=mobile --screenEmulation.mobile --throttling-method=simulate --only-categories=performance,accessibility,best-practices,seo --output=html --output-path=tests/lighthouse/mobile.html && lighthouse http://localhost:4173 --preset=desktop --output=html --output-path=tests/lighthouse/desktop.html",
     "validate": "html-validate index.html"
   },

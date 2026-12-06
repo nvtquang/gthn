@@ -4,3 +4,4 @@ playwright-report/
 tools/_src/
 .DS_Store
 Thumbs.db
+tests/screenshots/*.png

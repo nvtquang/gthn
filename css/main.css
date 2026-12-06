@@ -9,7 +9,6 @@
 /* 0 Font */
 @font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url(../assets/fonts/be-vietnam-pro-400.woff2) format("woff2")}
 @font-face{font-family:"Be Vietnam Pro";font-weight:600;font-display:swap;src:url(../assets/fonts/be-vietnam-pro-600.woff2) format("woff2")}
-@font-face{font-family:"Be Vietnam Pro";font-weight:700;font-display:swap;src:url(../assets/fonts/be-vietnam-pro-700.woff2) format("woff2")}
 @font-face{font-family:"Playfair Display";font-weight:700;font-display:swap;src:url(../assets/fonts/playfair-display-700.woff2) format("woff2")}
 @font-face{font-family:"Playfair Display";font-style:italic;font-weight:700;font-display:swap;src:url(../assets/fonts/playfair-display-700-italic.woff2) format("woff2")}
 @font-face{font-family:"Ma Shan Zheng";font-display:swap;src:url(../assets/fonts/ma-shan-zheng-sub.woff2) format("woff2");unicode-range:U+3000-303F,U+4E00-9FFF,U+FF00-FFEF}
@@ -43,7 +42,7 @@ ul,ol{list-style:none}
 fieldset{border:0;min-width:0}
 img{display:block;max-width:100%;height:auto}
 a{color:inherit}
-b,strong{font-weight:700}
+b,strong{font-weight:600}
 button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer;background:none;border:0;padding:0;border-radius:0}
 :focus-visible{outline:2px solid var(--muc);outline-offset:3px}
@@ -61,7 +60,7 @@ button{cursor:pointer;background:none;border:0;padding:0;border-radius:0}
 .sec-cta{margin-top:48px}
 p{max-width:66ch}
 /* 4 Thành phần */
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:14px 28px;border:0;border-radius:2px;font:700 15px/1.2 var(--f-sans);letter-spacing:.06em;text-align:center;text-decoration:none;transition:background-color .2s,color .2s,transform .2s}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:14px 28px;border:0;border-radius:2px;font:600 15px/1.2 var(--f-sans);letter-spacing:.06em;text-align:center;text-decoration:none;transition:background-color .2s,color .2s,transform .2s}
 .btn-son{--bg:var(--son);background:var(--paper) var(--bg);background-blend-mode:multiply;color:var(--chu-tren-son);box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 4px rgba(248,242,230,.42)}
 .btn-son:hover{--bg:var(--son-dam);transform:translateY(-1px)}
 .btn-ink{background:transparent;color:var(--muc);box-shadow:inset 0 0 0 1px var(--muc);letter-spacing:.02em}
@@ -113,7 +112,7 @@ p{max-width:66ch}
   .hd-in{gap:12px}
   .logo img{height:26px}
   .hd-cta{margin-left:auto}
-  .menu-btn{display:flex}
+  .js .menu-btn{display:flex}
   .nav{position:absolute;top:100%;left:0;right:0;display:none;margin:0;padding:8px max(20px,5vw) 28px;background:var(--paper) var(--giay-sang);background-blend-mode:multiply;border-block:1px solid var(--ke);box-shadow:var(--shadow-sheet)}
   .hd.is-open .nav{display:block}
   .nav ul{flex-direction:column;gap:0}
@@ -215,7 +214,7 @@ ruby{margin-inline:.14em;ruby-position:over;ruby-align:center}
 ruby:first-child{margin-left:0}
 rt{color:var(--muc-3);font:400 13px/1.1 var(--f-zh)}
 .kw li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:14px;padding:10px 0;border-top:1px dashed var(--ke)}
-.ab{display:grid;place-items:center;width:22px;height:22px;margin-top:17px;border:1px solid var(--muc);color:var(--muc);font:700 13px/1 var(--f-sans)}
+.ab{display:grid;place-items:center;width:22px;height:22px;margin-top:17px;border:1px solid var(--muc);color:var(--muc);font:600 13px/1 var(--f-sans)}
 .voc{width:100%;border-collapse:collapse;font-size:14px;line-height:1.35}
 .voc th{padding:0 6px 8px;border-bottom:1px solid var(--ke-dam);color:var(--muc-3);font:600 13px/1.3 var(--f-sans);text-align:left;vertical-align:bottom}
 .voc td{padding:8px 6px;border-bottom:1px solid var(--ke);vertical-align:baseline}
@@ -250,7 +249,7 @@ rt{color:var(--muc-3);font:400 13px/1.1 var(--f-zh)}
 .ym span{display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--ke);color:var(--muc);font:400 20px/1 var(--f-zh)}
 .pyt{width:100%;max-width:340px;border-collapse:collapse;color:var(--muc);font:400 16px/1 var(--f-zh)}
 .pyt th,.pyt td{padding:10px 4px;border:1px solid var(--ke);text-align:center}
-.pyt th{color:var(--son);font-weight:700}
+.pyt th{color:var(--son);font-weight:600}
 .pyt thead td{border-color:transparent var(--ke) var(--ke) transparent}
 @container (max-width:300px){.tones{gap:6px}.tones li>span{font-size:14px}}
 .fml{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 18px}
@@ -295,7 +294,7 @@ rt{color:var(--muc-3);font:400 13px/1.1 var(--f-zh)}
 .book-tq b,.book-tq small{white-space:nowrap}
 .book-tq b{color:var(--muc);font:400 clamp(18px,2vw,22px)/1.05 var(--f-brush);letter-spacing:.06em}
 .book-tq small{color:var(--muc-3);font:400 13px/1.1 var(--f-zh)}
-.book-n{margin-top:16px;color:var(--muc);font:700 15px/1.3 var(--f-sans);letter-spacing:.06em}
+.book-n{margin-top:16px;color:var(--muc);font:600 15px/1.3 var(--f-sans);letter-spacing:.06em}
 .book-s{color:var(--muc-3);font-size:14px;line-height:1.5}
 .book:hover .book-cv,.book:focus-visible .book-cv{transform:translateY(-4px);box-shadow:inset 0 0 0 1px rgba(26,25,23,.1),0 1px 0 rgba(26,25,23,.08),0 22px 28px -16px rgba(26,25,23,.7)}
 .book:hover .book-n{color:var(--son)}
@@ -466,9 +465,14 @@ html.is-locked{overflow:hidden}
   .dlg-bar{padding-left:16px;gap:10px}
   .dlg-t{font-size:16px}
 }
+/* 16b Hiệu năng: bỏ qua layout khối ngoài màn hình (giảm TBT trên mobile) */
+.nd-it{content-visibility:auto;contain-intrinsic-size:auto 950px}
+#doc-thu,#uu-dai,.ft{content-visibility:auto;contain-intrinsic-size:auto 1800px}
+@media (min-width:1100px){.nd-it{contain-intrinsic-size:auto 570px}#doc-thu,.ft{contain-intrinsic-size:auto 1000px}}
 /* 17 Chuyển động */
 .js .h2::after{clip-path:inset(0 100% 0 0);transition:clip-path .7s var(--ease)}
 .js .h2.is-in::after{clip-path:inset(0)}
+.js .h2:not(.is-in)::after{-webkit-mask:none;visibility:hidden}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:0s!important;animation-iteration-count:1!important;transition-duration:0s!important;scroll-behavior:auto!important}
   .js .h2::after{clip-path:none}

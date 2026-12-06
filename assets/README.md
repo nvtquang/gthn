@@ -5,7 +5,7 @@ Tất cả đã nén/subset sẵn, dùng trực tiếp. Chi tiết cách dùng t
 | File | Kích thước | Dùng cho |
 |---|---|---|
 | img/hero-1920.webp · hero-1280.webp · hero-860.webp | 94 / 55 / 31 KB | Ảnh bìa chính, màn ≥ 641px (srcset), tỉ lệ 1920×710 |
-| img/hero-m-900.webp · hero-m-600.webp | 82 / 48 KB | Ảnh bìa bản mobile (≤ 640px), đã dựng lại bố cục dọc, tỉ lệ 900×990 |
+| img/hero-m-900.webp · hero-m-750.webp · hero-m-600.webp | 63 / 48 / 37 KB | Ảnh bìa bản mobile (≤ 640px), đã dựng lại bố cục dọc, tỉ lệ 900×990 |
 | img/books-cutout.webp · books-cutout-600.webp | 69 / 42 KB | 6 cuốn sách đã tách nền (alpha), 900×370 / 600×247 – mục Ưu đãi |
 | img/wall.webp | 9 KB | Vạn Lý Trường Thành mực nhạt (cắt từ ảnh bìa), 780×298 – nền phụ mục Video |
 | img/paper.webp | 4 KB | Vân giấy dó lặp liền mạch 480×480, gần trắng → dùng `background-blend-mode: multiply` trên màu nền |

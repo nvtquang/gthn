@@ -3,12 +3,12 @@
 'use strict';
 
 const CONFIG = {
-  formEndpoint: '',  // URL Web App Google Apps Script (hoặc API riêng). Để rỗng = chế độ chạy thử
+  formEndpoint: '',  // URL Web App Apps Script; rỗng = chạy thử
   ga4Id: '',         // vd 'G-XXXX'
   fbPixelId: '',
   hotlines: ['0986066630', '0395565628'],
   driveIds: { 1:'15334tx8W9IhyWnGTlQ-uxtGUyFe6UwA9', 2:'1eNUd4-0pKODZ7g8CecbLIVZ63oFp9Pn2', 3:'1mI4NcfE88VZKQ0UsH0FC8e0F4mYp5L2g', 4:'1kVpwqHr-IzPBEZjK7uMyikFqXR0S0lqK', 5:'1ikAVNXmWBpjA4Psyl7645E8mDRM7R7KK', 6:'1OtKgsJ7PksCGDNmYPaGiwMlC9EkRXWSe' },
-  minFillMs: 3000,  // gửi sớm hơn khoảng này kể từ lúc mở trang thì coi là bot, lặng lẽ bỏ qua
+  minFillMs: 3000,  // gửi sớm hơn = bot, bỏ qua
   mapEmbed: 'https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d465.4474225388759!2d105.75354777732501!3d21.049509616113916!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x313455916f602ef3%3A0xd63d9fb94c04f913!2sMCBooks!5e0!3m2!1sen!2sus!4v1711687051040!5m2!1sen!2sus',
 };if (window.__CONFIG__) Object.assign(CONFIG, window.__CONFIG__);
 
@@ -36,9 +36,8 @@ function initHeader() {
     if (!hd.classList.contains('is-open')) return;
     if (e.key === 'Escape') setOpen(false, true);
     if (e.key === 'Tab') {
-      const items = [btn, ...$$('a', nav)], i = items.indexOf(document.activeElement);
-      const next = e.shiftKey ? (i <= 0 ? items.length - 1 : i - 1) : (i === items.length - 1 ? 0 : i + 1);
-      e.preventDefault(); items[next].focus();
+      const items = [btn, ...$$('a', nav)], n = items.length;
+      e.preventDefault(); items[(items.indexOf(document.activeElement) + (e.shiftKey ? n - 1 : 1)) % n].focus();
     }
   });
   document.addEventListener('pointerdown', e => {
@@ -65,13 +64,25 @@ function initScrollSpy() {
     tocLinks.forEach(a => {
       const on = a.getAttribute('href') === '#' + e.target.id;
       a.classList.toggle('is-active', on);
-      if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+      on ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current');
     });
   }), opts);
   $$('.nd-it').forEach(a => io2.observe(a));
 }
 
-/* Cuộn mượt tới anchor */
+/* Cuộn mượt tới anchor (settle: chỉnh lại sau khi khối content-visibility đổi cao) */
+function settle(t, n = 0) {
+  let y = -1, k = 0;
+  const tick = () => {
+    if (scrollY !== y) { y = scrollY; k = 0; } else if (++k > 5) {
+      const de = document.documentElement, off = t.getBoundingClientRect().top - (parseFloat(getComputedStyle(de).scrollPaddingTop) || 0);
+      if (Math.abs(off) > 2 && n < 3 && !(off > 0 && innerHeight + scrollY >= de.scrollHeight - 1)) { t.scrollIntoView(); settle(t, n + 1); }
+      return;
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
 function initSmoothAnchors() {
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]');
@@ -83,7 +94,7 @@ function initSmoothAnchors() {
     if (a.dataset.cta) track('click_cta', { position: a.dataset.cta });
     const behavior = reduced ? 'auto' : 'smooth';
     if (id === 'top') window.scrollTo({ top: 0, behavior });
-    else target.scrollIntoView({ behavior, block: 'start' });
+    else { target.scrollIntoView({ behavior, block: 'start' }); settle(target); }
     history.replaceState(null, '', id === 'top' ? location.pathname + location.search : '#' + id);
     if (id !== 'top' && id !== 'main') {
       if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
@@ -98,6 +109,7 @@ function initDialog() {
   const dlg = $('#dlg'), body = $('#dlg-body'), title = $('#dlg-t'), ext = $('#dlg-ext');
   const nav = $('#dlg-nav'), count = $('#dlg-count'), root = document.documentElement;
   const native = typeof dlg.showModal === 'function';
+  const inert = v => $$('body > :not(dialog)').forEach(el => { el.inert = v; });
   let opener = null, images = null, idx = 0;
 
   const showImage = i => {
@@ -109,15 +121,15 @@ function initDialog() {
   };
   const close = () => { if (native) dlg.close(); else onClose(); };
   const onClose = () => {
-    if (!native) { dlg.removeAttribute('open'); $$('body > :not(dialog)').forEach(el => { el.inert = false; }); }
+    if (!native) { dlg.removeAttribute('open'); inert(false); }
     body.replaceChildren();
     root.classList.remove('is-locked');
     dlg.className = 'dlg';
     if (opener && opener.isConnected) opener.focus();
   };
 
-  dialog.open = ({ title: t, node, images: imgs, index = 0, ext: href, kind = '' }) => {
-    opener = document.activeElement;
+  dialog.open = ({ title: t, node, images: imgs, index = 0, ext: href, kind = '', from }) => {
+    opener = from || document.activeElement;
     title.textContent = t;
     ext.hidden = !href; if (href) ext.href = href;
     dlg.className = 'dlg' + (kind ? ' dlg-' + kind : '');
@@ -126,7 +138,7 @@ function initDialog() {
     if (images) showImage(index); else body.replaceChildren(node);
     root.classList.add('is-locked');
     if (native) dlg.showModal();
-    else { dlg.setAttribute('open', ''); $$('body > :not(dialog)').forEach(el => { el.inert = true; }); $('#dlg-x').focus(); }
+    else { dlg.setAttribute('open', ''); inert(true); $('#dlg-x').focus(); }
   };
   dialog.close = close;
 
@@ -138,8 +150,8 @@ function initDialog() {
   dlg.addEventListener('keydown', e => {
     if (!native && e.key === 'Escape') close();
     if (!images || images.length < 2) return;
-    if (e.key === 'ArrowLeft') { e.preventDefault(); showImage(idx - 1); }
-    if (e.key === 'ArrowRight') { e.preventDefault(); showImage(idx + 1); }
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (d) { e.preventDefault(); showImage(idx + d); }
   });
   const REAL = {
     'bai-khoa': ['Bài khóa', 827, 1000], 'tu-moi': ['Từ mới', 714, 1000], 'chu-thich': ['Chú thích', 900, 674],
@@ -149,7 +161,7 @@ function initDialog() {
     const keys = btn.dataset.real.split(' ');
     const name = btn.closest('article').querySelector('h3').textContent;
     dialog.open({
-      kind: 'img', title: 'Trang thật trong sách · ' + name,
+      kind: 'img', from: btn, title: 'Trang thật trong sách · ' + name,
       images: keys.map(k => ({ src: `assets/img/original/${k}.webp`, alt: 'Ảnh chụp trang sách thật, phần ' + REAL[k][0], w: REAL[k][1], h: REAL[k][2] })),
     });
   }));
@@ -168,7 +180,7 @@ function initPreview() {
     f.allow = 'autoplay'; f.loading = 'lazy'; f.title = `Đọc thử Quyển ${n}`;
     f.addEventListener('load', () => wrap.classList.add('is-loaded'));
     wrap.append(f);
-    dialog.open({ kind: 'drive', title: `Đọc thử · Quyển ${n} (${zh})`, node: wrap, ext: `https://drive.google.com/file/d/${id}/view` });
+    dialog.open({ kind: 'drive', from: btn, title: `Đọc thử · Quyển ${n} (${zh})`, node: wrap, ext: `https://drive.google.com/file/d/${id}/view` });
     track('open_preview', { quyen: n });
   }));
 }
@@ -177,20 +189,16 @@ function initPreview() {
 function initGallery() {
   const trackEl = $('#gal-track');
   if (!trackEl) return;
-  const step = () => {
-    const li = $('li', trackEl);
-    return li ? li.getBoundingClientRect().width + parseFloat(getComputedStyle($('ul', trackEl)).columnGap || 20) : 300;
-  };
-  const go = d => trackEl.scrollBy({ left: d * step(), behavior: reduced ? 'auto' : 'smooth' });
+  const go = d => trackEl.scrollBy({ left: d * ($('li', trackEl).offsetWidth + 20), behavior: reduced ? 'auto' : 'smooth' });
   $('#gal-prev').addEventListener('click', () => go(-1));
   $('#gal-next').addEventListener('click', () => go(1));
   trackEl.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (d) { e.preventDefault(); go(d); }
   });
   const items = $$('.gal-it', trackEl);
   const images = items.map((b, i) => ({ src: `assets/img/gallery/anh-that-${i + 1}.webp`, alt: $('img', b).alt, w: 1200, h: 1200 }));
-  items.forEach((b, i) => b.addEventListener('click', () => dialog.open({ kind: 'img', title: 'Ảnh chụp sách thật', images, index: i })));
+  items.forEach((b, i) => b.addEventListener('click', () => dialog.open({ kind: 'img', from: b, title: 'Ảnh chụp sách thật', images, index: i })));
 }
 
 /* Bài tập: nút «Xem đáp án» */
@@ -207,7 +215,8 @@ function initBrushReveal() {
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
   }), { rootMargin: '0px 0px -12% 0px' });
-  $$('.h2').forEach(h => io.observe(h));
+  const start = () => $$('.h2').forEach(h => io.observe(h));
+  if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
 }
 
 /* Bản đồ facade */
@@ -232,18 +241,14 @@ function initStickyCta() {
   const bar = $('#scta');
   if (!bar) return;
   const mq = matchMedia('(max-width: 899px)');
-  const targets = { hero: $('.hero'), form: $('#order-w'), foot: $('#lien-he') };
-  const seen = { hero: true, form: false, foot: false };
+  const seen = new Map([['.hero', 1], ['#order-w', 0], ['#lien-he', 0]].map(([s, v]) => [$(s), v]));
   const update = () => {
-    const on = mq.matches && !seen.hero && !seen.form && !seen.foot;
+    const on = mq.matches && ![...seen.values()].some(Boolean);
     bar.classList.toggle('is-on', on);
     bar.inert = !on;
   };
-  const io = new IntersectionObserver(es => {
-    es.forEach(e => { for (const k in targets) if (targets[k] === e.target) seen[k] = e.isIntersecting; });
-    update();
-  });
-  Object.values(targets).forEach(t => t && io.observe(t));
+  const io = new IntersectionObserver(es => { es.forEach(e => seen.set(e.target, e.isIntersecting)); update(); }, { rootMargin: '-120px 0px 0px' });
+  seen.forEach((_, t) => t && io.observe(t));
   mq.addEventListener('change', update);
   update();
 }
