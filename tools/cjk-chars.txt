@@ -1,0 +1,22 @@
+# Danh sách chữ Hán đã nhúng vào font (subset). Dòng bắt đầu bằng # là chú thích.
+# Muốn dùng thêm chữ: thêm vào đúng nhóm rồi chạy:  python tools/subset-fonts.py
+[BRUSH]
+# Ma Shan Zheng – chữ bút lông, CHỈ dùng cho nhãn trang trí (dấu mục, chữ trên giấy đỏ, số chữ Hán, nhãn quyển)
+汉语教程 第一册 第二册 第三册 上下
+简介 内容 试读 优惠 联系
+课文 生词 注释 语音 语法 练习 写字 视频 听力
+一二三四五六七八
+你好 学而时习之 不亦说乎
+[PRINT]
+# Noto Serif SC – chữ in kiểu Tống, dùng cho "trang sách minh hoạ" và pinyin
+汉语教程 第3版 第一册 第二册 第三册 上下 册 北京语言大学出版社
+课文 生词 注释 语音 语法 练习 写字 视频 听力 课程 讲解
+一二三四五六七八九十
+第一课 你好 第二课 汉语不太难 第三课 明天见
+你忙吗 很忙 汉语难吗 不太难 你爸爸妈妈好吗 他们都很好
+最常用的问候语 是 任何时间 场合都可以用 回答也是
+声调 声母 韵母 拼音表 妈麻马骂
+形容词谓语句 主语 我 好 句子
+名 形 副 代 动 量 词性
+填空 完成 改错 选词 朗读 认读
+，。！？、：；“”（）…—·

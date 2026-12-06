@@ -1,0 +1,20 @@
+{
+  "name": "giao-trinh-han-ngu-landing",
+  "version": "1.0.0",
+  "description": "Landing page Giáo trình Hán ngữ phiên bản 3 – MCBooks",
+  "scripts": {
+    "dev": "serve -l 4173 .",
+    "test": "playwright test",
+    "lh": "lighthouse http://localhost:4173 --form-factor=mobile --screenEmulation.mobile --throttling-method=simulate --only-categories=performance,accessibility,best-practices,seo --output=html --output-path=tests/lighthouse/mobile.html && lighthouse http://localhost:4173 --preset=desktop --output=html --output-path=tests/lighthouse/desktop.html",
+    "validate": "html-validate index.html"
+  },
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "html-validate": "^11.26.0",
+    "lighthouse": "^13.7.0",
+    "serve": "^14.2.8"
+  },
+  "private": true
+}

@@ -1,0 +1,6 @@
+node_modules/
+test-results/
+playwright-report/
+tools/_src/
+.DS_Store
+Thumbs.db
