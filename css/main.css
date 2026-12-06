@@ -1,0 +1,175 @@
+/* Giáo trình Hán ngữ phiên bản 3 – landing page, phong cách thủy mặc trên giấy dó
+   MỤC LỤC
+   0  Font            1  Token          2  Nền tảng        3  Bố cục & tiện ích
+   4  Thành phần: nút, nhãn giấy đỏ, tiêu đề mục, tờ giấy, liên kết
+   5  Header          6  Hero & dải sương
+   7  Giới thiệu      8  Nội dung       9  Tờ sách minh họa
+   10 Đọc thử         11 Gallery        12 Ưu đãi          13 Phiếu đặt hàng
+   14 Footer          15 CTA dính đáy   16 Dialog          17 Chuyển động */
+
+/* 0 ─ Font (subset, tự host) */
+@font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url(../assets/fonts/be-vietnam-pro-400.woff2) format("woff2")}
+@font-face{font-family:"Be Vietnam Pro";font-weight:600;font-display:swap;src:url(../assets/fonts/be-vietnam-pro-600.woff2) format("woff2")}
+@font-face{font-family:"Be Vietnam Pro";font-weight:700;font-display:swap;src:url(../assets/fonts/be-vietnam-pro-700.woff2) format("woff2")}
+@font-face{font-family:"Playfair Display";font-weight:700;font-display:swap;src:url(../assets/fonts/playfair-display-700.woff2) format("woff2")}
+@font-face{font-family:"Playfair Display";font-style:italic;font-weight:700;font-display:swap;src:url(../assets/fonts/playfair-display-700-italic.woff2) format("woff2")}
+@font-face{font-family:"Ma Shan Zheng";font-display:swap;src:url(../assets/fonts/ma-shan-zheng-sub.woff2) format("woff2");unicode-range:U+3000-303F,U+4E00-9FFF,U+FF00-FFEF}
+@font-face{font-family:"Noto Serif SC Sub";font-weight:400;font-display:swap;src:url(../assets/fonts/noto-serif-sc-400-sub.woff2) format("woff2")}
+@font-face{font-family:"Noto Serif SC Sub";font-weight:700;font-display:swap;src:url(../assets/fonts/noto-serif-sc-700-sub.woff2) format("woff2")}
+
+/* 1 ─ Token (lấy mẫu từ ảnh bìa) */
+:root{
+  color-scheme:light;
+  --giay:#F4EEDF;--giay-sang:#FAF6EC;--giay-tram:#EAE2D1;--suong:#D1CABC;
+  --muc:#1A1917;--muc-2:#3B3732;--muc-3:#645D54;
+  --ke:rgba(26,25,23,.14);--ke-dam:rgba(26,25,23,.32);
+  --son:#B3281F;--son-dam:#962018;--son-nhat:rgba(179,40,31,.08);--chu-tren-son:#F8F2E6;
+  --bia-tap1:#EFE7D6;--bia-tap2:#D8CFBF;--bia-tap3:#2B2825;
+  --f-sans:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-serif:"Playfair Display",Georgia,"Times New Roman",serif;
+  --f-brush:"Ma Shan Zheng","Noto Serif SC Sub","Songti SC","SimSun",serif;
+  --f-zh:"Noto Serif SC Sub","Songti SC","SimSun",serif;
+  --paper:url(../assets/img/paper.webp);
+  --hd-h:68px;
+  --gap:clamp(16px,2.5vw,32px);
+  --sec:clamp(72px,10vw,136px);
+  --ease:cubic-bezier(.6,.05,.3,1);
+  --shadow-sheet:0 1px 0 rgba(26,25,23,.05),0 18px 32px -22px rgba(26,25,23,.35);
+}
+
+/* 2 ─ Nền tảng */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:80px;scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--paper) var(--giay);background-blend-mode:multiply;color:var(--muc-2);font:400 17px/1.7 var(--f-sans);-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+h1,h2,h3,p,ul,ol,figure,fieldset,legend{margin:0;padding:0}
+ul,ol{list-style:none}
+fieldset{border:0;min-width:0}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+b,strong{font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;border-radius:0}
+:focus-visible{outline:2px solid var(--muc);outline-offset:3px}
+[tabindex="-1"]:focus{outline:0}
+::selection{background:var(--son);color:var(--chu-tren-son)}
+[lang|="zh"]{font-family:var(--f-zh)}
+@media (max-width:640px){body{font-size:16px}}
+
+/* 3 ─ Bố cục & tiện ích */
+.wrap{width:min(100% - 2 * max(20px,5vw),1200px);margin-inline:auto}
+.sr-only{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:12px;top:-120px;z-index:100;padding:12px 18px;background:var(--muc);color:var(--giay);font-weight:600;text-decoration:none}
+.skip:focus{top:12px}
+.sec{padding-top:var(--sec)}
+.sec-cta{margin-top:48px}
+p{max-width:66ch}
+
+/* 4 ─ Thành phần */
+/* Nút */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:14px 28px;border:0;border-radius:2px;font:700 15px/1.2 var(--f-sans);letter-spacing:.06em;text-align:center;text-decoration:none;transition:background-color .2s,color .2s,transform .2s}
+.btn-son{--bg:var(--son);background:var(--paper) var(--bg);background-blend-mode:multiply;color:var(--chu-tren-son);box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 4px rgba(248,242,230,.42)}
+.btn-son:hover{--bg:var(--son-dam);transform:translateY(-1px)}
+.btn-ink{background:transparent;color:var(--muc);box-shadow:inset 0 0 0 1px var(--muc);letter-spacing:.02em}
+.btn-ink:hover{background:var(--muc);color:var(--giay)}
+.btn-sm{min-height:44px;padding:10px 18px;font-size:14px}
+.btn-full{width:100%}
+.btn:disabled{cursor:progress;opacity:.75;transform:none}
+
+/* Liên kết trong bài & nút dạng liên kết */
+.lnk,.ft a,.help a,.ns a{color:var(--muc);text-decoration:underline 1px var(--son);text-underline-offset:4px}
+.lnk{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:15px}
+.lnk:hover,.ft a:hover,.help a:hover{color:var(--son)}
+
+/* Nhãn giấy đỏ (dấu mục): giấy son dán lên trang, chữ bút lông dọc */
+.tag{display:inline-block;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
+.tag b{display:block;padding:16px 11px 18px;background:var(--paper) var(--son);background-blend-mode:multiply;color:var(--muc);font:400 30px/1 var(--f-brush);letter-spacing:.14em;writing-mode:vertical-rl;clip-path:polygon(2px 0,100% 1px,calc(100% - 1px) calc(100% - 2px),3px 100%,0 calc(100% - 1px),1px 2px)}
+
+/* Tiêu đề mục + nét bút son */
+.sec-hd{position:relative;display:flex;align-items:flex-start;gap:28px;margin-bottom:clamp(40px,5vw,64px)}
+.h2{max-width:22ch;color:var(--muc);font:700 clamp(32px,4.2vw,52px)/1.08 var(--f-serif);letter-spacing:-.01em;text-wrap:balance}
+.h2::after{content:"";display:block;width:clamp(120px,13vw,180px);height:11px;margin-top:18px;background:var(--son);-webkit-mask:url(../assets/svg/brush-stroke.svg) 0 0/100% 100% no-repeat;mask:url(../assets/svg/brush-stroke.svg) 0 0/100% 100% no-repeat}
+.h3{color:var(--muc);font:700 clamp(24px,2.4vw,30px)/1.15 var(--f-serif);text-wrap:balance}
+.h-sm{color:var(--muc);font:600 18px/1.4 var(--f-sans)}
+.lead{margin-bottom:40px}
+@media (max-width:767px){
+  .sec-hd{flex-direction:column;gap:16px}
+  .tag b{padding:7px 12px 8px;font-size:21px;letter-spacing:.1em;writing-mode:horizontal-tb}
+}
+@media (min-width:1366px){
+  .sec-hd .tag{position:absolute;right:calc(100% + 26px);top:2px}
+}
+
+/* Tờ giấy (thay cho card) */
+.paper{background:var(--paper) var(--giay-sang);background-blend-mode:multiply;border:1px solid var(--ke);border-radius:2px;box-shadow:var(--shadow-sheet)}
+/* Kẻ đôi: 2 đường 1px cách nhau 3px */
+.rule2{position:relative}
+.rule2::before{content:"";position:absolute;inset:4px;border:1px solid var(--ke-dam);pointer-events:none}
+
+/* 5 ─ Header */
+.hd-sentinel{position:absolute;top:0;left:0;width:1px;height:24px;pointer-events:none}
+.hd{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(244,238,223,.96);transition:box-shadow .2s}
+.hd-in{display:flex;align-items:center;gap:28px;height:var(--hd-h);transition:height .2s}
+.hd.is-stuck{box-shadow:0 1px 0 var(--ke)}
+.hd.is-stuck .hd-in{height:60px}
+.logo{display:block;flex:none;padding:6px 0}
+.logo img{width:auto;height:30px}
+.nav{margin-left:auto}
+.nav ul{display:flex;gap:32px}
+.nav a{position:relative;display:block;padding:12px 0;color:var(--muc);font:600 15px/20px var(--f-sans);text-decoration:none}
+.nav a::after{content:"";position:absolute;left:-4px;right:-4px;bottom:4px;height:7px;background:var(--son);-webkit-mask:url(../assets/svg/brush-stroke.svg) 0 0/100% 100% no-repeat;mask:url(../assets/svg/brush-stroke.svg) 0 0/100% 100% no-repeat;opacity:0;transition:opacity .2s}
+.nav a:hover::after{opacity:.35}
+.nav a.is-active::after{opacity:1}
+.menu-btn{display:none;flex:none;width:44px;height:44px;margin-right:-10px;flex-direction:column;align-items:center;justify-content:center;gap:7px}
+.menu-btn span{display:block;width:24px;height:2px;border-radius:1px;background:var(--muc);transition:transform .2s}
+.menu-btn span:last-child{width:18px;margin-left:6px}
+.menu-btn[aria-expanded="true"] span:first-child{transform:translateY(4.5px) rotate(45deg)}
+.menu-btn[aria-expanded="true"] span:last-child{width:24px;margin-left:0;transform:translateY(-4.5px) rotate(-45deg)}
+@media (max-width:899px){
+  .hd-in{gap:12px}
+  .logo img{height:26px}
+  .hd-cta{margin-left:auto}
+  .menu-btn{display:flex}
+  .nav{position:absolute;top:100%;left:0;right:0;display:none;margin:0;padding:8px max(20px,5vw) 28px;background:var(--paper) var(--giay-sang);background-blend-mode:multiply;border-block:1px solid var(--ke);box-shadow:var(--shadow-sheet)}
+  .hd.is-open .nav{display:block}
+  .nav ul{flex-direction:column;gap:0}
+  .nav li+li{border-top:1px solid var(--ke)}
+  .nav a{padding:14px 0;font:700 24px/1.3 var(--f-serif)}
+  .nav a::after{left:0;right:auto;width:120px;bottom:6px}
+}
+@media (max-width:359px){.hd-cta{padding-inline:12px}}
+
+/* 6 ─ Hero & dải sương */
+.hero{padding-top:var(--hd-h)}
+.hero picture,.hero-img{display:block;width:100%}
+.mist{min-height:160px;padding:26px 0 40px;background:linear-gradient(var(--suong),rgba(244,238,223,0))}
+.mist-in{padding-inline:max(20px,5vw)}
+.mist-t{max-width:30ch;color:var(--muc);font:italic 700 clamp(20px,2.2vw,28px)/1.3 var(--f-serif);text-wrap:balance}
+.mist-btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+@media (min-width:641px){.mist-in{padding-left:15.6vw}}
+@media (max-width:640px){
+  .mist{padding-top:20px}
+  .mist-btns{flex-wrap:nowrap}
+  .mist-btns .btn{flex:1 1 50%;padding-inline:10px}
+}
+
+/* 7 ─ Giới thiệu */
+/* 8 ─ Nội dung */
+/* 9 ─ Tờ sách minh họa */
+/* 10 ─ Đọc thử */
+/* 11 ─ Gallery */
+/* 12 ─ Ưu đãi */
+/* 13 ─ Phiếu đặt hàng */
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+/* 14 ─ Footer */
+/* 15 ─ CTA dính đáy */
+.scta{display:none}
+/* 16 ─ Dialog */
+.dlg:not([open]){display:none}
+
+/* 17 ─ Chuyển động: nét bút vẽ ra khi tiêu đề vào khung nhìn */
+.js .h2::after{clip-path:inset(0 100% 0 0);transition:clip-path .7s var(--ease)}
+.js .h2.is-in::after{clip-path:inset(0)}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:0s!important;animation-iteration-count:1!important;transition-duration:0s!important;scroll-behavior:auto!important}
+  .js .h2::after{clip-path:none}
+}
