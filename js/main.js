@@ -10,9 +10,7 @@ const CONFIG = {
   driveIds: { 1:'15334tx8W9IhyWnGTlQ-uxtGUyFe6UwA9', 2:'1eNUd4-0pKODZ7g8CecbLIVZ63oFp9Pn2', 3:'1mI4NcfE88VZKQ0UsH0FC8e0F4mYp5L2g', 4:'1kVpwqHr-IzPBEZjK7uMyikFqXR0S0lqK', 5:'1ikAVNXmWBpjA4Psyl7645E8mDRM7R7KK', 6:'1OtKgsJ7PksCGDNmYPaGiwMlC9EkRXWSe' },
   minFillMs: 3000,  // gửi sớm hơn khoảng này kể từ lúc mở trang thì coi là bot, lặng lẽ bỏ qua
   mapEmbed: 'https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d465.4474225388759!2d105.75354777732501!3d21.049509616113916!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x313455916f602ef3%3A0xd63d9fb94c04f913!2sMCBooks!5e0!3m2!1sen!2sus!4v1711687051040!5m2!1sen!2sus',
-};
-// Cho phép kiểm thử ghi đè cấu hình (window.__CONFIG__ đặt trước khi script chạy)
-if (window.__CONFIG__) Object.assign(CONFIG, window.__CONFIG__);
+};if (window.__CONFIG__) Object.assign(CONFIG, window.__CONFIG__);
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -20,7 +18,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const track = (name, params) => window.__track && window.__track(name, params);
 document.documentElement.classList.add('js');
 
-/* Header: sentinel + IntersectionObserver (không lắng nghe scroll); menu mobile */
+/* Header + menu mobile */
 function initHeader() {
   const hd = $('#hd'), btn = $('#menu-btn'), nav = $('#nav'), sentinel = $('.hd-sentinel');
   new IntersectionObserver(([e]) => hd.classList.toggle('is-stuck', !e.isIntersecting)).observe(sentinel);
@@ -37,7 +35,7 @@ function initHeader() {
   document.addEventListener('keydown', e => {
     if (!hd.classList.contains('is-open')) return;
     if (e.key === 'Escape') setOpen(false, true);
-    if (e.key === 'Tab') { // giữ focus trong menu + nút menu
+    if (e.key === 'Tab') {
       const items = [btn, ...$$('a', nav)], i = items.indexOf(document.activeElement);
       const next = e.shiftKey ? (i <= 0 ? items.length - 1 : i - 1) : (i === items.length - 1 ? 0 : i + 1);
       e.preventDefault(); items[next].focus();
@@ -49,7 +47,7 @@ function initHeader() {
   matchMedia('(min-width: 900px)').addEventListener('change', e => { if (e.matches) setOpen(false); });
 }
 
-/* Scrollspy: menu header + mục lục mục Nội dung */
+/* Scrollspy */
 function initScrollSpy() {
   const opts = { rootMargin: '-40% 0px -55% 0px' };
   const navMap = { 'gioi-thieu': '#gioi-thieu', 'noi-dung': '#gioi-thieu', 'doc-thu': '#doc-thu', 'uu-dai': '#uu-dai' };
@@ -73,7 +71,7 @@ function initScrollSpy() {
   $$('.nd-it').forEach(a => io2.observe(a));
 }
 
-/* Cuộn mượt tới anchor, cập nhật hash bằng replaceState */
+/* Cuộn mượt tới anchor */
 function initSmoothAnchors() {
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]');
@@ -87,7 +85,6 @@ function initSmoothAnchors() {
     if (id === 'top') window.scrollTo({ top: 0, behavior });
     else target.scrollIntoView({ behavior, block: 'start' });
     history.replaceState(null, '', id === 'top' ? location.pathname + location.search : '#' + id);
-    // Chuyển focus cho bàn phím/trình đọc màn hình, nhưng không focus ô nhập (tránh bật bàn phím mobile)
     if (id !== 'top' && id !== 'main') {
       if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
       target.focus({ preventScroll: true });
@@ -95,7 +92,7 @@ function initSmoothAnchors() {
   });
 }
 
-/* Dialog dùng chung: đọc thử Drive, ảnh trang thật, ảnh gallery */
+/* Dialog dùng chung */
 const dialog = {};
 function initDialog() {
   const dlg = $('#dlg'), body = $('#dlg-body'), title = $('#dlg-t'), ext = $('#dlg-ext');
@@ -113,7 +110,7 @@ function initDialog() {
   const close = () => { if (native) dlg.close(); else onClose(); };
   const onClose = () => {
     if (!native) { dlg.removeAttribute('open'); $$('body > :not(dialog)').forEach(el => { el.inert = false; }); }
-    body.replaceChildren(); // gỡ iframe/ảnh khi đóng
+    body.replaceChildren();
     root.classList.remove('is-locked');
     dlg.className = 'dlg';
     if (opener && opener.isConnected) opener.focus();
@@ -134,7 +131,7 @@ function initDialog() {
   dialog.close = close;
 
   dlg.addEventListener('close', onClose);
-  dlg.addEventListener('click', e => { if (e.target === dlg) close(); }); // bấm nền
+  dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
   $('#dlg-x').addEventListener('click', close);
   $('#dlg-prev').addEventListener('click', () => showImage(idx - 1));
   $('#dlg-next').addEventListener('click', () => showImage(idx + 1));
@@ -144,8 +141,6 @@ function initDialog() {
     if (e.key === 'ArrowLeft') { e.preventDefault(); showImage(idx - 1); }
     if (e.key === 'ArrowRight') { e.preventDefault(); showImage(idx + 1); }
   });
-
-  // Ảnh trang thật trong sách
   const REAL = {
     'bai-khoa': ['Bài khóa', 827, 1000], 'tu-moi': ['Từ mới', 714, 1000], 'chu-thich': ['Chú thích', 900, 674],
     'ngu-am': ['Ngữ âm', 757, 1000], 'ngu-phap': ['Ngữ pháp', 792, 1000], 'tap-viet': ['Tập viết', 649, 1000], 'bai-tap': ['Bài tập', 722, 1000],
@@ -160,7 +155,7 @@ function initDialog() {
   }));
 }
 
-/* Đọc thử: iframe Drive chỉ được tạo khi mở và bị gỡ khi đóng */
+/* Đọc thử Drive: iframe tạo khi mở, gỡ khi đóng */
 function initPreview() {
   $$('.book[data-quyen]').forEach(btn => btn.addEventListener('click', () => {
     const n = +btn.dataset.quyen, id = CONFIG.driveIds[n];
@@ -178,7 +173,7 @@ function initPreview() {
   }));
 }
 
-/* Gallery: Trước/Sau cuộn theo bề rộng một ảnh, phím ←/→, bấm ảnh mở lightbox */
+/* Gallery + lightbox */
 function initGallery() {
   const trackEl = $('#gal-track');
   if (!trackEl) return;
@@ -207,7 +202,7 @@ function initExercise() {
   }));
 }
 
-/* Nét bút dưới tiêu đề mục "vẽ ra" một lần khi vào khung nhìn */
+/* Nét bút dưới tiêu đề */
 function initBrushReveal() {
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
@@ -215,7 +210,7 @@ function initBrushReveal() {
   $$('.h2').forEach(h => io.observe(h));
 }
 
-/* Bản đồ dạng facade: chỉ tải Google Maps khi người dùng bấm */
+/* Bản đồ facade */
 function initMapFacade() {
   const btn = $('#map-btn'), box = $('#map');
   if (!btn) return;
@@ -232,7 +227,7 @@ function initMapFacade() {
   if (yr) yr.textContent = new Date().getFullYear();
 }
 
-/* Thanh CTA dính đáy: hiện khi hero đã qua và chưa tới phiếu đặt hàng/footer */
+/* CTA dính đáy */
 function initStickyCta() {
   const bar = $('#scta');
   if (!bar) return;
@@ -252,7 +247,7 @@ function initStickyCta() {
   mq.addEventListener('change', update);
   update();
 }
-/* Form đặt hàng: tỉnh/phường, kiểm tra, tạm tính, gửi đi */
+/* Form đặt hàng */
 function initOrderForm() {
   const form = $('#order');
   if (!form) return;
@@ -261,8 +256,6 @@ function initOrderForm() {
   let ward = $('#f-ward');
   const t0 = performance.now(), referrer = document.referrer;
   const money = n => new Intl.NumberFormat('vi-VN').format(n) + 'đ';
-
-  // UTM: đọc từ URL lúc mở trang, giữ trong sessionStorage
   const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
   let utm = {};
   try { utm = JSON.parse(sessionStorage.getItem('gthn_utm') || '{}'); } catch (_) {}
@@ -271,8 +264,6 @@ function initOrderForm() {
     utm = {}; UTM.forEach(k => { if (qs.get(k)) utm[k] = qs.get(k); });
     try { sessionStorage.setItem('gthn_utm', JSON.stringify(utm)); } catch (_) {}
   }
-
-  // Tỉnh/thành → phường/xã (wards.json chỉ tải khi chạm ô tỉnh)
   let wardsReq = null;
   const toTextWard = () => {
     if (ward.tagName === 'INPUT') return;
@@ -296,8 +287,6 @@ function initOrderForm() {
     }
     if (state.value) setErr('state', '');
   });
-
-  // Kiểm tra dữ liệu
   const normPhone = v => {
     let p = v.replace(/[\s.\-()]/g, '');
     if (p.startsWith('+84')) p = '0' + p.slice(3);
@@ -329,8 +318,6 @@ function initOrderForm() {
     if (!rules[k] || k === 'combo') return;
     if (e.target.value.trim() || e.target.getAttribute('aria-invalid')) check(k);
   });
-
-  // Tạm tính
   const totals = () => picked().reduce((a, b) => [a[0] + +b.dataset.p, a[1] + +b.dataset.o], [0, 0]);
   const updateSum = () => {
     const [t, o] = totals();
@@ -342,14 +329,11 @@ function initOrderForm() {
     updateSum();
     if (picked().length) setErr('combo', '');
   }));
-
-  // Gửi đi: URLSearchParams (simple request, không preflight), timeout 15s, thử lại 1 lần khi lỗi mạng
   const vnTime = () => new Date(Date.now() + 7 * 36e5).toISOString().replace('T', ' ').slice(0, 19);
   async function send(body) {
     for (let attempt = 0; attempt < 2; attempt++) {
       const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 15000);
       try {
-        // Lần 2 dùng no-cors: phản hồi opaque (đọc không được) vẫn coi là thành công
         const r = await fetch(CONFIG.formEndpoint, { method: 'POST', body, signal: ctrl.signal, mode: attempt ? 'no-cors' : 'cors' });
         if (r.type === 'opaque') return true;
         let j = null;
@@ -364,7 +348,7 @@ function initOrderForm() {
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    if ($('#f-website').value || performance.now() - t0 < CONFIG.minFillMs) return; // bot: lặng lẽ bỏ qua
+    if ($('#f-website').value || performance.now() - t0 < CONFIG.minFillMs) return;
     const bad = Object.keys(rules).filter(k => !check(k));
     if (bad.length) { fieldsOf(bad[0])[0].focus(); return; }
 
@@ -405,7 +389,7 @@ function initOrderForm() {
     $('h3', box).focus();
   }
 }
-/* Analytics: chỉ khi có ID; tải sau tương tác đầu tiên hoặc sau 4 giây rảnh */
+/* Analytics: chỉ khi có ID, tải sau tương tác đầu tiên */
 function initAnalytics() {
   const { ga4Id, fbPixelId } = CONFIG;
   if (!ga4Id && !fbPixelId) return;
