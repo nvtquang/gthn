@@ -94,9 +94,81 @@ function initSmoothAnchors() {
   });
 }
 
-function initDialog() {}
+/* Dialog dùng chung: đọc thử Drive, ảnh trang thật, ảnh gallery */
+const dialog = {};
+function initDialog() {
+  const dlg = $('#dlg'), body = $('#dlg-body'), title = $('#dlg-t'), ext = $('#dlg-ext');
+  const nav = $('#dlg-nav'), count = $('#dlg-count'), root = document.documentElement;
+  const native = typeof dlg.showModal === 'function';
+  let opener = null, images = null, idx = 0;
+
+  const showImage = i => {
+    idx = (i + images.length) % images.length;
+    const it = images[idx], img = new Image();
+    img.src = it.src; img.alt = it.alt; img.width = it.w; img.height = it.h; img.decoding = 'async';
+    body.replaceChildren(img);
+    count.textContent = `${idx + 1} / ${images.length}`;
+  };
+  const close = () => { if (native) dlg.close(); else onClose(); };
+  const onClose = () => {
+    if (!native) { dlg.removeAttribute('open'); $$('body > :not(dialog)').forEach(el => { el.inert = false; }); }
+    body.replaceChildren(); // gỡ iframe/ảnh khi đóng
+    root.classList.remove('is-locked');
+    dlg.className = 'dlg';
+    if (opener && opener.isConnected) opener.focus();
+  };
+
+  dialog.open = ({ title: t, node, images: imgs, index = 0, ext: href, kind = '' }) => {
+    opener = document.activeElement;
+    title.textContent = t;
+    ext.hidden = !href; if (href) ext.href = href;
+    dlg.className = 'dlg' + (kind ? ' dlg-' + kind : '');
+    images = imgs || null;
+    nav.hidden = !images || images.length < 2;
+    if (images) showImage(index); else body.replaceChildren(node);
+    root.classList.add('is-locked');
+    if (native) dlg.showModal();
+    else { dlg.setAttribute('open', ''); $$('body > :not(dialog)').forEach(el => { el.inert = true; }); $('#dlg-x').focus(); }
+  };
+  dialog.close = close;
+
+  dlg.addEventListener('close', onClose);
+  dlg.addEventListener('click', e => { if (e.target === dlg) close(); }); // bấm nền
+  $('#dlg-x').addEventListener('click', close);
+  $('#dlg-prev').addEventListener('click', () => showImage(idx - 1));
+  $('#dlg-next').addEventListener('click', () => showImage(idx + 1));
+  dlg.addEventListener('keydown', e => {
+    if (!native && e.key === 'Escape') close();
+    if (!images || images.length < 2) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); showImage(idx - 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); showImage(idx + 1); }
+  });
+
+  // Ảnh trang thật trong sách
+  const REAL = {
+    'bai-khoa': ['Bài khóa', 827, 1000], 'tu-moi': ['Từ mới', 714, 1000], 'chu-thich': ['Chú thích', 900, 674],
+    'ngu-am': ['Ngữ âm', 757, 1000], 'ngu-phap': ['Ngữ pháp', 792, 1000], 'tap-viet': ['Tập viết', 649, 1000], 'bai-tap': ['Bài tập', 722, 1000],
+  };
+  $$('[data-real]').forEach(btn => btn.addEventListener('click', () => {
+    const keys = btn.dataset.real.split(' ');
+    const name = btn.closest('article').querySelector('h3').textContent;
+    dialog.open({
+      kind: 'img', title: 'Trang thật trong sách · ' + name,
+      images: keys.map(k => ({ src: `assets/img/original/${k}.webp`, alt: 'Ảnh chụp trang sách thật, phần ' + REAL[k][0], w: REAL[k][1], h: REAL[k][2] })),
+    });
+  }));
+}
+
 function initGallery() {}
-function initExercise() {}
+
+/* Bài tập: nút «Xem đáp án» */
+function initExercise() {
+  $$('.ex-btn').forEach(btn => btn.addEventListener('click', () => {
+    const on = btn.getAttribute('aria-pressed') !== 'true';
+    btn.setAttribute('aria-pressed', String(on));
+    btn.closest('.ex').classList.toggle('is-shown', on);
+  }));
+}
 
 /* Nét bút dưới tiêu đề mục "vẽ ra" một lần khi vào khung nhìn */
 function initBrushReveal() {
