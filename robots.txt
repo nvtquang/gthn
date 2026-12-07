@@ -2,4 +2,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://giaotrinhhanngu.mcbooks.vn/sitemap.xml
+Sitemap: https://gthn.pages.dev/sitemap.xml

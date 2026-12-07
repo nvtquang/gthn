@@ -6,7 +6,7 @@ const CONFIG = {
   formEndpoint: '',  // URL Web App Apps Script; rỗng = chạy thử
   ga4Id: '',         // vd 'G-XXXX'
   fbPixelId: '',
-  hotlines: ['0986066630', '0395565628'],
+  hotlines: ['0971773229'],
   driveIds: { 1:'15334tx8W9IhyWnGTlQ-uxtGUyFe6UwA9', 2:'1eNUd4-0pKODZ7g8CecbLIVZ63oFp9Pn2', 3:'1mI4NcfE88VZKQ0UsH0FC8e0F4mYp5L2g', 4:'1kVpwqHr-IzPBEZjK7uMyikFqXR0S0lqK', 5:'1ikAVNXmWBpjA4Psyl7645E8mDRM7R7KK', 6:'1OtKgsJ7PksCGDNmYPaGiwMlC9EkRXWSe' },
   minFillMs: 3000,  // gửi sớm hơn = bot, bỏ qua
   mapEmbed: 'https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d465.4474225388759!2d105.75354777732501!3d21.049509616113916!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x313455916f602ef3%3A0xd63d9fb94c04f913!2sMCBooks!5e0!3m2!1sen!2sus!4v1711687051040!5m2!1sen!2sus',
@@ -171,7 +171,7 @@ function initDialog() {
 function initPreview() {
   $$('.book[data-quyen]').forEach(btn => btn.addEventListener('click', () => {
     const n = +btn.dataset.quyen, id = CONFIG.driveIds[n];
-    const zh = $('.book-tq small', btn).textContent;
+    const zh = btn.dataset.zh;
     const wrap = document.createElement('div');
     wrap.className = 'drv';
     wrap.innerHTML = '<p class="drv-load"><span>Đang mở sách…</span><i></i></p>';

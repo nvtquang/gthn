@@ -338,15 +338,15 @@ Ghi chú nhỏ: "Trong câu khẳng định, trước hình dung từ thường 
     - «Để lại lời nhắn cho chúng tôi (nếu có)» (`message`, textarea 3 dòng, tối đa 500 ký tự).
     - Dòng **Tạm tính**: tổng giá các combo đã chọn, định dạng `799.000đ` (`Intl.NumberFormat('vi-VN')`), kèm "Tiết kiệm 241.000đ" tính theo giá gốc. Dùng `aria-live="polite"`. Khi chưa chọn combo thì hiện "—".
     - Nút submit «ĐẶT NGAY», rộng hết khung.
-    - Dòng nhỏ dưới nút: "Cần hỗ trợ? Gọi 0986066630 hoặc 0395565628" (số điện thoại là link `tel:`).
+    - Dòng nhỏ dưới nút: "Cần hỗ trợ? Gọi 0971773229" (số điện thoại là link `tel:`).
     - Có trường honeypot ẩn `website` (`tabindex="-1"`, `autocomplete="off"`, ẩn bằng CSS chứ không dùng `type=hidden`).
-    - `<noscript>`: «Trình duyệt đang tắt JavaScript. Vui lòng gọi 0986066630 hoặc 0395565628 để đặt sách.»
+    - `<noscript>`: «Trình duyệt đang tắt JavaScript. Vui lòng gọi 0971773229 để đặt sách.»
 - Mobile: thứ tự là dải son → ảnh sách → danh sách ưu đãi → phiếu đặt hàng.
 
 ### 8.7 Footer (`#lien-he`), nhãn 联系
 - Đầu footer là dải `mountains.svg`; nền footer là `--giay-tram` trộn vân giấy, nối liền với chân núi.
 - Cột trái: logo; «CÔNG TY CỔ PHẦN SÁCH MCBOOKS» (Playfair 700, 22px).
-  - «HỖ TRỢ KHÁCH HÀNG» · «Hotline: 0986066630 và 0395565628 (Hỗ trợ CSKH)» (mỗi số là link `tel:`) · «Email: cskh01@mcbooks.vn» (link `mailto:`)
+  - «HỖ TRỢ KHÁCH HÀNG» · «Hotline: 0971773229 (Hỗ trợ CSKH)» (mỗi số là link `tel:`) · «Email: cskh01@mcbooks.vn» (link `mailto:`)
   - «LIÊN HỆ» · «Trụ sở chính: Ô số E34, khu đấu giá 3ha, Phường Phú Diễn, Thành phố Hà Nội, Việt Nam» · «Website: mcbooks.vn» (link `https://mcbooks.vn`)
 - Cột phải: **bản đồ dạng facade**. Mặc định là một tờ giấy tỉ lệ 16:10 có con dấu 汉语教程 nhỏ, địa chỉ, nút «Xem bản đồ» và link «Mở Google Maps» (`https://www.google.com/maps/search/?api=1&query=MCBooks%2C%20E34%20khu%20%C4%91%E1%BA%A5u%20gi%C3%A1%203ha%2C%20Ph%C3%BA%20Di%E1%BB%85n%2C%20H%C3%A0%20N%E1%BB%99i`). Khi bấm «Xem bản đồ» thì thay tờ giấy bằng iframe có `src` sau, `title="Bản đồ MCBooks"`, `referrerpolicy="no-referrer-when-downgrade"`:
   `https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d465.4474225388759!2d105.75354777732501!3d21.049509616113916!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x313455916f602ef3%3A0xd63d9fb94c04f913!2sMCBooks!5e0!3m2!1sen!2sus!4v1711687051040!5m2!1sen!2sus`
@@ -365,7 +365,7 @@ const CONFIG = {
   formEndpoint: '',  // URL Web App Google Apps Script (hoặc API riêng). Để rỗng = chế độ chạy thử
   ga4Id: '',         // vd 'G-XXXX'
   fbPixelId: '',
-  hotlines: ['0986066630', '0395565628'],
+  hotlines: ['0971773229'],
   driveIds: { 1:'15334tx8W9IhyWnGTlQ-uxtGUyFe6UwA9', 2:'1eNUd4-0pKODZ7g8CecbLIVZ63oFp9Pn2', 3:'1mI4NcfE88VZKQ0UsH0FC8e0F4mYp5L2g', 4:'1kVpwqHr-IzPBEZjK7uMyikFqXR0S0lqK', 5:'1ikAVNXmWBpjA4Psyl7645E8mDRM7R7KK', 6:'1OtKgsJ7PksCGDNmYPaGiwMlC9EkRXWSe' },
   mapEmbed: 'https://www.google.com/maps/embed?pb=…',  // như 8.7
 };
@@ -403,7 +403,7 @@ Yêu cầu chung: listener dùng `passive` khi phù hợp; không có scroll han
 **Các trạng thái:**
 - Đang gửi: nút disabled, chữ "Đang gửi…".
 - Thành công: thay phiếu bằng khối cảm ơn (focus vào tiêu đề của khối): «Đã nhận đơn của bạn!» và "MCBooks sẽ gọi điện xác nhận đơn hàng qua số {SĐT}." (nhờ người dùng xác nhận câu chữ này trong báo cáo). Kèm tóm tắt các combo, tạm tính và nút «Đặt thêm đơn khác».
-- Lỗi: "Chưa gửi được đơn. Vui lòng thử lại hoặc gọi 0986066630 / 0395565628." Giữ nguyên dữ liệu đã nhập.
+- Lỗi: "Chưa gửi được đơn. Vui lòng thử lại hoặc gọi 0971773229." Giữ nguyên dữ liệu đã nhập.
 - **Chế độ chạy thử** (`formEndpoint` rỗng): vẫn hiện khối cảm ơn nhưng thêm dòng "(Bản chạy thử – đơn chưa được gửi đi. Cấu hình CONFIG.formEndpoint để nhận đơn.)" và in payload ra `console.info`.
 
 **`integrations/google-apps-script.gs`** (ghi đủ hướng dẫn trong README: tạo Google Sheet → Tiện ích mở rộng → Apps Script → dán code → Deploy → New deployment → Web app, Execute as: Me, Who has access: Anyone → copy URL vào `CONFIG.formEndpoint`):

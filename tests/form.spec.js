@@ -115,7 +115,7 @@ test('lỗi máy chủ 500: báo lỗi kèm hotline, giữ dữ liệu', async (
   await open(page, { formEndpoint: ENDPOINT });
   await fillValid(page);
   await page.locator('#f-submit').click();
-  await expect(page.locator('#f-status')).toHaveText('Chưa gửi được đơn. Vui lòng thử lại hoặc gọi 0986066630 / 0395565628.');
+  await expect(page.locator('#f-status')).toHaveText('Chưa gửi được đơn. Vui lòng thử lại hoặc gọi 0971773229.');
   await expect(page.locator('.thanks')).toHaveCount(0);
   await expect(page.locator('#f-name')).toHaveValue('Nguyễn Văn A');
   await expect(page.locator('#f-submit')).toBeEnabled();

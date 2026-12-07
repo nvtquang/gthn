@@ -8,7 +8,7 @@
     "test:perf": "node -e \"process.env.PERF='1';require('child_process').execSync('npx playwright test tests/slow-network.spec.js --project=pixel-7 --reporter=list',{stdio:'inherit',env:process.env})\"",
     "lh": "lighthouse http://localhost:4173 --form-factor=mobile --screenEmulation.mobile --throttling-method=simulate --only-categories=performance,accessibility,best-practices,seo --output=html --output-path=tests/lighthouse/mobile.html && lighthouse http://localhost:4173 --preset=desktop --output=html --output-path=tests/lighthouse/desktop.html",
     "validate": "html-validate index.html",
-    "dist": "node -e \"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true});for(const f of ['index.html','css','js','assets','robots.txt','sitemap.xml','_headers'])fs.cpSync(f,'dist/'+f,{recursive:true});fs.rmSync('dist/assets/README.md',{force:true});console.log('dist/ sẵn sàng để deploy')\""
+    "dist": "node -e \"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true});for(const f of ['index.html','css','js','assets','robots.txt','sitemap.xml','_headers'])fs.cpSync(f,'dist/'+f,{recursive:true});fs.rmSync('dist/assets/README.md',{force:true});fs.rmSync('dist/assets/img/covers/goc',{recursive:true,force:true});console.log('dist/ sẵn sàng để deploy')\""
   },
   "license": "UNLICENSED",
   "type": "commonjs",

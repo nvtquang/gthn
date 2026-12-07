@@ -122,7 +122,7 @@ test.describe('tắt JavaScript', () => {
   test('nội dung đọc được, anchor hoạt động, noscript hiện hotline', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('h2#gt-h')).toBeVisible();
-    await expect(page.locator('.ns')).toContainText('0986066630');
+    await expect(page.locator('.ns')).toContainText('0971773229');
     await expect(page.locator('.ns')).toBeVisible();
     await page.locator('a[href="#uu-dai"]:visible').first().click();
     await expect(page).toHaveURL(/#uu-dai$/);

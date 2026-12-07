@@ -45,7 +45,7 @@ const CONFIG = {
   formEndpoint: '',   // URL Web App Apps Script (mục 3). Để rỗng = chế độ chạy thử
   ga4Id: '',          // ví dụ 'G-XXXXXXX'
   fbPixelId: '',      // ví dụ '1234567890'
-  hotlines: ['0986066630', '0395565628'],
+  hotlines: ['0971773229'],
   driveIds: { 1: '…', …, 6: '…' },   // file Drive cho «Đọc thử» từng quyển
   minFillMs: 3000,    // chống bot: gửi sớm hơn 3 giây kể từ lúc mở trang thì bỏ qua
   mapEmbed: 'https://www.google.com/maps/embed?pb=…',
@@ -59,7 +59,7 @@ const CONFIG = {
 
 ### Tên miền (canonical, Open Graph, sitemap)
 
-Hiện đang dùng tên miền tạm `https://giaotrinhhanngu.mcbooks.vn`. Khi có tên miền thật, thay ở tất cả các chỗ sau (tìm chuỗi `giaotrinhhanngu.mcbooks.vn`):
+Hiện đang dùng tên miền `https://gthn.pages.dev`. Khi đổi tên miền, thay ở tất cả các chỗ sau (tìm chuỗi `gthn.pages.dev`):
 
 - `index.html`: `canonical`, `og:url`, `og:image`, `twitter:image`, và JSON-LD (Product `image`, Organization `logo`)
 - `robots.txt`: dòng `Sitemap:`
