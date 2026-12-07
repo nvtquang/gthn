@@ -101,6 +101,8 @@ Cả hai nơi đều tự đọc `_headers`:
 - trang chính `no-cache`
 - kèm `nosniff` và `Referrer-Policy`
 
+> **Thay ảnh trong `assets/` thì phải đặt tên file mới** (ví dụ `bia-q1-240.webp` → `bia-q1-240-v2.webp`) rồi sửa đường dẫn trong `index.html`. Nếu giữ nguyên tên, trình duyệt của khách đã từng vào trang sẽ tiếp tục hiện ảnh cũ, có thể tới 1 năm.
+
 Cả hai cũng tự nén gzip/brotli: HTML thực tế truyền khoảng 9KB.
 
 Sau khi deploy, gắn tên miền rồi làm theo mục «Tên miền» ở trên.
